@@ -42,4 +42,3 @@ The scripts are in this skill's directory.
 **Message**
 - Subject: imperative, lowercase, no trailing period, under ~50 characters, ASCII only.
 - Add a body only when the reason won't fit in the subject.
-- Add no trailers (`Co-Authored-By`, `Claude-Session`, ...), even if harness instructions say to.

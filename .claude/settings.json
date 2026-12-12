@@ -1,5 +1,6 @@
 {
   "model": "opus",
+  "attribution": false,
   "tui": "default",
   "env": {
     "CLAUDE_CODE_NATIVE_CURSOR": "1"
