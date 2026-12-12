@@ -152,4 +152,7 @@ source "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.z
 #
 # Sourced last so it can override anything above. Kept out of version control
 # (see .gitignore) for per-machine secrets and settings.
-[[ -f "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"
+# an if block, not &&: a missing file would leave status 1, and the first prompt red
+if [[ -f "$HOME/.zshrc.local" ]]; then
+    source "$HOME/.zshrc.local"
+fi

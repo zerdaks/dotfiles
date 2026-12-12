@@ -68,3 +68,14 @@ echo a # b
 EOF
     same "$output" a
 }
+
+# The first prompt shows the status .zshrc ends with, in red when it is not 0
+@test "the machine-local overrides are optional" {
+    local section
+    section=$(sed -n '/^# Machine-local overrides/,$p' .zshrc)
+    HOME=$BATS_TEST_TMPDIR run zsh -fc "$section"
+    [ "$status" -eq 0 ]
+    echo 'print sourced' >"$BATS_TEST_TMPDIR/.zshrc.local"
+    HOME=$BATS_TEST_TMPDIR run zsh -fc "$section"
+    same "$output" sourced
+}
