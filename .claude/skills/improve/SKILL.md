@@ -2,8 +2,6 @@
 name: improve
 description: Pitch one fix or change for this repo.
 disable-model-invocation: true
-metadata:
-  verdict-log: docs/ideas.md
 ---
 
 # Improve
@@ -42,6 +40,7 @@ Write only to `docs/ideas.md`.
 12. If accepted, log it as `accepted`.
 13. If rejected, suggest a reason. Once one is confirmed, log it as `rejected`.
 14. Say only `<ID> accepted. Build?` or `<ID> rejected: <reason>.`
+15. If the fix changes, now or during the build, log `Changed: <what and why>` as the reason.
 
 Log line:
 
