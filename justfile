@@ -107,6 +107,13 @@ update:
     @echo
     just health
 
+# Download the latest Kickstart init.lua, then restore the personal edits
+[group('dev')]
+kickstart:
+    @echo "{{RED}}{{BOLD}}Downloading Kickstart...{{RESET}}"
+    curl -fsSL https://raw.githubusercontent.com/nvim-lua/kickstart.nvim/master/init.lua -o .config/nvim/init.lua
+    git checkout -p .config/nvim/init.lua # y restores a personal edit, n keeps the Kickstart change
+
 # Check the shell scripts for common mistakes, the zsh files for syntax errors, and the Lua for formatting
 [group('dev')]
 lint:

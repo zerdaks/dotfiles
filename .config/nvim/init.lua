@@ -973,7 +973,7 @@ do
     local has_indent_query = vim.treesitter.query.get(language, 'indents') ~= nil
 
     -- Enable treesitter based indentation
-    if has_indent_query then vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()" end
+    if has_indent_query then vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()" end
   end
 
   local available_parsers = require('nvim-treesitter').get_available()
@@ -1035,11 +1035,7 @@ do
   -- require 'custom.plugins.git'
 end
 
--- Personal configuration, loaded last so it overrides the Kickstart defaults above.
--- options.lua ends with `vim.lsp.enable 'copilot'`, which needs nvim-lspconfig added.
--- This file is Kickstart with three edits: this block, `vim.g.have_nerd_font = true`
--- near the top, and the uncommented `require 'custom.plugins'` just above.
--- Any other difference from Kickstart is a candidate for cleanup.
+-- Personal edits: this block, have_nerd_font, require 'custom.plugins'
 require 'keymaps'
 require 'options'
 
