@@ -1,21 +1,17 @@
-# Homebrew-driven setup for these dotfiles. See README.md for the bootstrap order.
-#
-# Recipes are quiet by default; run `just -v <recipe>` to echo commands.
 set quiet
 
 BOLD := `printf "\033[1m"`
 RED := `printf "\033[31m"`
 RESET := `printf "\033[0m"`
 
-# List available recipes
 [private]
 default:
     just --list
 
-# Link the dotfiles, install every tool the configs use, and enable the repo's Git hooks
+# Install dependencies and link the dotfiles
 [group('setup')]
 install: stow githooks shell terminal nvim claude # the pre-push hook runs lint and test, which need shell, terminal and nvim
-    brew install gh # GitHub's command-line tool
+    brew install gh
     brew install betterleaks # run by hooks/pre-push and .config/git/hooks/pre-push
     brew install shellcheck # run by `just lint`
     brew install bats-core # runs `just test` and `just health`
@@ -64,7 +60,7 @@ jq:
 [group('setup')]
 [private]
 githooks:
-    git config core.hooksPath hooks # run hooks/pre-push before every push
+    git config core.hooksPath hooks
 
 # Install Neovim and its external dependencies
 [group('setup')]
@@ -82,43 +78,43 @@ nvim: go jq
 go:
     brew install go # Mason builds gopls and goimports with it
 
-# Test the tmux config and scripts, the zsh functions, and the Claude status line
+# Run tests
 [group('dev')]
 test:
-    @echo "{{RED}}{{BOLD}}Running tests...{{RESET}}"
-    @bats --pretty --timing --print-output-on-failure test
+    echo "{{RED}}{{BOLD}}Running tests...{{RESET}}"
+    bats --pretty --timing --print-output-on-failure test
 
-# Check this machine: zsh and Neovim start cleanly, the tools the configs run are installed, and stow can link
+# Check this machine's setup
 [group('dev')]
 health:
-    @echo "{{RED}}{{BOLD}}Checking this machine...{{RESET}}"
-    @bats --pretty --timing --print-output-on-failure health
+    echo "{{RED}}{{BOLD}}Checking this machine...{{RESET}}"
+    bats --pretty --timing --print-output-on-failure health
 
-# Upgrade the Homebrew packages, the Neovim plugins, and the Mason tools, then check this machine
-[group('dev')]
+# Update packages, plugins and tools, then check this machine
+[group('setup')]
 update:
-    @echo "{{RED}}{{BOLD}}Updating packages, plugins and tools...{{RESET}}"
-    brew upgrade --yes # no confirmation prompt
+    echo "{{RED}}{{BOLD}}Updating packages, plugins and tools...{{RESET}}"
+    brew upgrade --yes
     nvim --headless -c PackUpdate -c qa
-    @echo # nvim's output ends without a newline
+    echo # nvim's output ends without a newline
     nvim --headless -c "lua require('nvim-treesitter').update():wait()" -c qa # the PackChanged hook's :TSUpdate is async, so qa above cuts it off
-    @echo
+    echo
     nvim --headless -c MasonToolsUpdateSync -c qa
-    @echo
+    echo
     just health
 
 # Download the latest Kickstart init.lua, then restore the personal edits
 [group('dev')]
 kickstart:
-    @echo "{{RED}}{{BOLD}}Downloading Kickstart...{{RESET}}"
+    echo "{{RED}}{{BOLD}}Downloading Kickstart...{{RESET}}"
     curl -fsSL https://raw.githubusercontent.com/nvim-lua/kickstart.nvim/master/init.lua -o .config/nvim/init.lua
     git checkout -p .config/nvim/init.lua # y restores a personal edit, n keeps the Kickstart change
 
-# Check the shell scripts for common mistakes, the zsh files for syntax errors, and the Lua for formatting
+# Lint shell scripts and Lua
 [group('dev')]
 lint:
-    @echo "{{RED}}{{BOLD}}Linting shell scripts and Lua...{{RESET}}"
-    @git ls-files '*.sh' '*.bash' '*.bats' '*hooks/*' '.local/bin/*' | xargs shellcheck # every tracked shell script
-    @printf '%s\n' .zshrc .zprofile .config/tmux/* | xargs -n1 zsh -n
-    @~/.local/share/nvim/mason/bin/stylua --check .config/nvim # Mason's copy; stylua is not on PATH
-    @~/.local/share/nvim/mason/bin/stylua --check scripts
+    echo "{{RED}}{{BOLD}}Linting shell scripts and Lua...{{RESET}}"
+    git ls-files '*.sh' '*.bash' '*.bats' '*hooks/*' '.local/bin/*' | xargs shellcheck # every tracked shell script
+    printf '%s\n' .zshrc .zprofile .config/tmux/* | xargs -n1 zsh -n
+    ~/.local/share/nvim/mason/bin/stylua --check .config/nvim # Mason's copy; stylua is not on PATH
+    ~/.local/share/nvim/mason/bin/stylua --check scripts
